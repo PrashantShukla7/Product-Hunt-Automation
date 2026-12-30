@@ -34,7 +34,8 @@ run, `bunx playwright show-report` opens the report.
 **Reading the results**
 
 - **One E2E test is expected to fail.** It covers a known bug (finding 1), so it is marked `x` while the
-  suite still passes. When the bug is fixed, the suite fails with "Expected to fail, but passed" as a
+  suite still passes. In the report it has a `known-bug` label; run it alone with
+  `bun run test:e2e -g "@known-bug"`. When the bug is fixed, the suite fails with "Expected to fail, but passed" as a
   reminder to remove the marker.
 - **`BLOCKED by bot protection`** means Cloudflare challenged the browser. It is not a product bug.
 - **`RATE LIMITED`** means the API allowance is used up. It resets within 15 minutes, and allows about

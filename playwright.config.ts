@@ -8,7 +8,8 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   // One worker keeps traffic to the live site low.
   workers: 1,
-  reporter: [["list"], ["html", { open: "never" }]],
+  // In CI, "github" also shows each error on the run's summary page.
+  reporter: [["list"], ["html", { open: "never" }], ...(isCI ? [["github"] as const] : [])],
   use: {
     baseURL: "https://www.producthunt.com",
     testIdAttribute: "data-test",

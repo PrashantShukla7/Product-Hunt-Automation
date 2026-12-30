@@ -7,7 +7,9 @@ test("upvoting while logged out asks the visitor to log in", async ({ homePage, 
   await expect(page.getByRole("button", { name: "Sign in with GitHub" })).toBeVisible();
 });
 
-test("a logged-out upvote does not change the vote count", async ({ homePage, page }) => {
+test("a logged-out upvote does not change the vote count (known bug, expected to fail)", {
+  tag: "@known-bug",
+}, async ({ homePage, page }) => {
   const voteButton = homePage.voteButtons.first();
   const countBefore = await voteButton.innerText();
 
