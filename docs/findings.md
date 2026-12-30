@@ -5,16 +5,16 @@ Exploratory and security review of Product Hunt, 29 December 2026.
 **Scope:** the public website (logged out, Chromium, desktop, plus a brief mobile layout check) and the
 public GraphQL API. Testing was read-only and low volume. Nothing was voted on, posted or scanned.
 
-| #   | Finding                                                          | Area     | Severity |
-| --- | ---------------------------------------------------------------- | -------- | -------- |
-| 1   | A logged-out upvote is shown as counted                          | Voting   | Medium   |
-| 2   | The login prompt is hard to use with a keyboard or screen reader | Login    | Medium   |
-| 3   | Vote and comment buttons are announced only as numbers           | Voting   | Medium   |
-| 4   | API lists silently leave out older posts                         | API      | Medium   |
-| 5   | The API accepts invalid input without an error                   | API      | Low      |
-| 6   | Search results are buttons, not links                            | Search   | Low      |
-| 7   | Browser security headers are missing or weak                     | Security | Low      |
-| 8   | API errors come in two different formats                         | API      | Low      |
+| #   | Finding                                                             | Area     | Severity |
+| --- | ------------------------------------------------------------------- | -------- | -------- |
+| 1   | A logged-out upvote is shown as counted                             | Voting   | Medium   |
+| 2   | The login prompt is hard to use with a keyboard or screen reader    | Login    | Medium   |
+| 3   | Vote and comment buttons are announced only as numbers              | Voting   | Low      |
+| 4   | API lists leave out posts older than a month unless a date is given | API      | Low      |
+| 5   | The API accepts invalid input without an error                      | API      | Low      |
+| 6   | Search results are buttons, not links                               | Search   | Low      |
+| 7   | Browser security headers are missing or weak                        | Security | Low      |
+| 8   | API errors come in two different formats                            | API      | Low      |
 
 ## 1. A logged-out upvote is shown as counted (Medium)
 
@@ -48,34 +48,39 @@ Escape does close the prompt correctly.
 **Suggested fix:** use a native `<dialog>` with `showModal()`, or an accessible dialog component, and add labels such as
 `aria-label="Sign in with Google"`.
 
-## 3. Vote and comment buttons are announced only as numbers (Medium)
+## 3. Vote and comment buttons are announced only as numbers (Low)
 
 **Steps:** inspect the accessibility tree of the home page feed.
 
 **Expected:** a name such as "Upvote Notion, 149 votes".
-**Actual:** each product has two buttons whose names are just numbers, for example "5" and "149".
-Nothing says which is comments, which is votes, or which product they belong to (WCAG 4.1.2).
+**Actual:** each product has two buttons whose names are just numbers, for example "5" and "149". The icons
+make the meaning clear on screen, but they have no text description, so a screen reader user is not told
+which button votes or which product it belongs to (WCAG 4.1.2).
+**Impact:** limited to people who use assistive technology. The buttons still work.
 **Suggested fix:** add a descriptive `aria-label`, and `aria-pressed` for the voted state. This also gives
 tests a stable selector.
 
-## 4. API lists silently leave out older posts (Medium)
+## 4. API lists leave out posts older than a month unless a date is given (Low)
 
-**Steps:** compare `totalCount` for these two queries.
+This default is documented: the description of `postedAfter` says it "Defaults to 1 month ago to improve
+performance". So this is a usability concern, not a defect.
+
+**Steps:** compare `totalCount` for these two queries (31 December 2026).
 
 | Query                                            | `totalCount` | Highest vote count |
 | ------------------------------------------------ | ------------ | ------------------ |
-| `posts(first: 5, order: VOTES)`                  | 42,715       | 777                |
-| Same, with `postedAfter: "2025-01-01T00:00:00Z"` | 364,939      | 1,832              |
+| `posts(first: 1, order: VOTES)`                  | 43,021       | 784                |
+| Same, with `postedAfter: "2025-01-01T00:00:00Z"` | 366,179      | 1,832              |
 
-**Expected:** no date filter means all posts, or the response says that a default applies.
-**Actual:** without dates, the oldest post returned was from 30 November, about 30 days earlier.
-**Impact:** an integration asking for the most voted posts gets a wrong answer that looks right.
-**To confirm:** the 30-day figure is inferred from the data, and we have not checked whether the API docs mention it.
-**Suggested fix:** document the default window in the schema description of `posts`.
+**Expected:** the response shows that a default date filter was applied.
+**Actual:** nothing in the response shows it, and the note is only on the `postedAfter` argument, not on `posts`.
+**Impact:** an integration asking for the most voted posts can get last month's, without noticing.
+**Suggested fix:** mention the default in the description of `posts` itself.
 
 ## 5. The API accepts invalid input without an error (Low)
 
-Each case was observed once. All returned HTTP 200 with no `errors`.
+Each case gave the same result on two different days. None returned any `errors`, and the page size limit
+is not in the API reference.
 
 | Query                     | Actual        | Expected                             |
 | ------------------------- | ------------- | ------------------------------------ |

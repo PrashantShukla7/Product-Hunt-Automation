@@ -43,16 +43,16 @@ run, `bunx playwright show-report` opens the report.
 
 ## Summary of findings
 
-| #   | Finding                                                            | Severity |
-| --- | ------------------------------------------------------------------ | -------- |
-| 1   | A logged-out upvote is shown as counted until the page is reloaded | Medium   |
-| 2   | The login prompt is hard to use with a keyboard or screen reader   | Medium   |
-| 3   | Vote and comment buttons are announced only as numbers             | Medium   |
-| 4   | API lists silently leave out older posts                           | Medium   |
-| 5   | The API accepts invalid input without an error                     | Low      |
-| 6   | Search results are buttons, not links                              | Low      |
-| 7   | Browser security headers are missing or weak                       | Low      |
-| 8   | API errors come in two different formats                           | Low      |
+| #   | Finding                                                             | Severity |
+| --- | ------------------------------------------------------------------- | -------- |
+| 1   | A logged-out upvote is shown as counted until the page is reloaded  | Medium   |
+| 2   | The login prompt is hard to use with a keyboard or screen reader    | Medium   |
+| 3   | Vote and comment buttons are announced only as numbers              | Low      |
+| 4   | API lists leave out posts older than a month unless a date is given | Low      |
+| 5   | The API accepts invalid input without an error                      | Low      |
+| 6   | Search results are buttons, not links                               | Low      |
+| 7   | Browser security headers are missing or weak                        | Low      |
+| 8   | API errors come in two different formats                            | Low      |
 
 Steps, evidence and suggested fixes are in the [full report](docs/findings.md).
 
